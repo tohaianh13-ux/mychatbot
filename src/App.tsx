@@ -28,6 +28,7 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [videoData, setVideoData] = useState<TikTokData | null>(null);
+  const [proxyFailed, setProxyFailed] = useState(false);
 
   const handleAnalyze = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -36,6 +37,7 @@ export default function App() {
     setIsLoading(true);
     setError(null);
     setVideoData(null);
+    setProxyFailed(false);
 
     try {
       const response = await fetch("/api/analyze", {
@@ -184,14 +186,44 @@ export default function App() {
                 <div className="space-y-6">
                   <div className="relative aspect-[9/16] rounded-3xl overflow-hidden border border-slate-700/50 shadow-2xl bg-slate-900 group">
                     {videoData.play ? (
-                      <video 
-                        key={videoData.play}
-                        src={`/api/proxy?url=${encodeURIComponent(videoData.play)}`} 
-                        controls 
-                        poster={videoData.cover}
-                        className="w-full h-full object-cover"
-                        playsInline
-                      />
+                      <div className="relative w-full h-full">
+                        <video 
+                          key={`${videoData.play}-${proxyFailed}`}
+                          src={proxyFailed ? videoData.play : `/api/proxy?url=${encodeURIComponent(videoData.play)}`} 
+                          controls 
+                          poster={videoData.cover}
+                          className="w-full h-full object-cover"
+                          playsInline
+                          crossOrigin={proxyFailed ? undefined : "anonymous"}
+                          preload="metadata"
+                          onLoadedMetadata={() => setProxyFailed(false)}
+                          onError={() => {
+                            console.error("Video playback failed for", videoData.play);
+                            if (!proxyFailed) {
+                              setProxyFailed(true);
+                            }
+                          }}
+                        />
+                        {proxyFailed && (
+                          <div className="absolute inset-0 z-30 flex items-center justify-center p-6 bg-slate-950/60 backdrop-blur-sm">
+                            <div className="text-center space-y-4">
+                              <div className="mx-auto w-12 h-12 rounded-full bg-amber-500/20 flex items-center justify-center text-amber-500">
+                                <AlertCircle size={24} />
+                              </div>
+                              <div className="space-y-1">
+                                <p className="text-sm font-bold text-white">Xem trước không khả dụng</p>
+                                <p className="text-[10px] text-slate-300">Link video này bị chặn xem trực tiếp. Vui lòng bấm "Tải Video" bên dưới để lưu về máy.</p>
+                              </div>
+                              <button 
+                                onClick={() => setProxyFailed(false)}
+                                className="px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold text-white border border-slate-700 hover:bg-slate-750 transition-colors"
+                              >
+                                Thử lại Proxy
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
                     ) : (
                       <img 
                         src={videoData.cover} 

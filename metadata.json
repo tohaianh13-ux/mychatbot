@@ -2,5 +2,5 @@
   "name": "Chồn Chồn Iu Thúi Thúi Lắm",
   "description": "Download TikTok videos without watermark for free.",
   "requestFramePermissions": [],
-  "majorCapabilities": []
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
